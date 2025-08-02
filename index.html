@@ -1,0 +1,1360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CardioPro Tracker</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
+    <style>
+        :root {
+            --primary: #6c5ce7;
+            --secondary: #00cec9;
+            --accent: #ff7675;
+            --dark: #121212;
+            --darker: #0d0d0d;
+            --dark-light: #1e1e1e;
+            --text: #f5f6fa;
+            --text-secondary: #b2bec3;
+            --success: #00b894;
+            --warning: #fdcb6e;
+            --danger: #d63031;
+            --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: linear-gradient(135deg, var(--darker), var(--dark));
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-top: 20px;
+            animation: fadeInDown 1s ease;
+        }
+
+        .logo {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .logo-icon {
+            background: var(--primary);
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 20px rgba(108, 92, 231, 0.5);
+            animation: pulse 2s infinite;
+        }
+
+        .logo-icon i {
+            font-size: 28px;
+            color: white;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 10px;
+            letter-spacing: -0.5px;
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 0 auto 25px;
+        }
+
+        .stats-container {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--dark-light);
+            border-radius: 15px;
+            padding: 20px;
+            min-width: 150px;
+            text-align: center;
+            box-shadow: var(--card-shadow);
+            transition: var(--transition);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.6);
+        }
+
+        .stat-value {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .training-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        @media (min-width: 768px) {
+            .training-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (min-width: 992px) {
+            .training-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .training-card {
+            background: var(--dark-light);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: var(--card-shadow);
+            transition: var(--transition);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .training-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.6);
+        }
+
+        .card-header {
+            padding: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .card-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.4rem;
+            margin-bottom: 10px;
+        }
+
+        .card-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .zone2 .card-icon {
+            background: rgba(108, 92, 231, 0.2);
+            color: var(--primary);
+        }
+
+        .hiit .card-icon {
+            background: rgba(255, 118, 117, 0.2);
+            color: var(--accent);
+        }
+
+        .fight .card-icon {
+            background: rgba(0, 206, 201, 0.2);
+            color: var(--secondary);
+        }
+
+        .card-subtitle {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+        }
+
+        .card-body {
+            padding: 20px;
+            flex-grow: 1;
+        }
+
+        .info-item {
+            display: flex;
+            margin-bottom: 12px;
+        }
+
+        .info-icon {
+            min-width: 30px;
+            color: var(--primary);
+        }
+
+        .timer-container {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 12px;
+            padding: 15px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .timer-display {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin: 10px 0;
+            font-family: monospace;
+            letter-spacing: 2px;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .timer-controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: var(--dark-light);
+            color: var(--text);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .completion-section {
+            padding: 15px 20px;
+            background: rgba(0, 0, 0, 0.2);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .checkbox-container {
+            position: relative;
+        }
+
+        .custom-checkbox {
+            position: absolute;
+            opacity: 0;
+            cursor: pointer;
+            height: 0;
+            width: 0;
+        }
+
+        .checkmark {
+            position: relative;
+            height: 25px;
+            width: 25px;
+            background: var(--dark);
+            border-radius: 6px;
+            border: 2px solid var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+
+        .custom-checkbox:checked ~ .checkmark {
+            background: var(--primary);
+        }
+
+        .checkmark:after {
+            content: "";
+            position: absolute;
+            display: none;
+        }
+
+        .custom-checkbox:checked ~ .checkmark:after {
+            display: block;
+        }
+
+        .checkmark:after {
+            width: 6px;
+            height: 12px;
+            border: solid white;
+            border-width: 0 2px 2px 0;
+            transform: rotate(45deg);
+        }
+
+        .progress-section {
+            background: var(--dark-light);
+            border-radius: 15px;
+            padding: 25px;
+            margin: 30px 0;
+            box-shadow: var(--card-shadow);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .progress-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .progress-item {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 12px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .progress-title {
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .progress-bar {
+            height: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 5px;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--primary);
+            border-radius: 5px;
+            width: 0%;
+            transition: width 1s ease;
+        }
+
+        .data-section {
+            background: var(--dark-light);
+            border-radius: 15px;
+            padding: 25px;
+            margin: 30px 0;
+            box-shadow: var(--card-shadow);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .data-controls {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .btn-export {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-import {
+            background: var(--warning);
+            color: var(--dark);
+        }
+
+        .btn-pdf {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-csv {
+            background: var(--secondary);
+            color: var(--dark);
+        }
+
+        .notes-section {
+            margin-top: 20px;
+        }
+
+        .notes-section h3 {
+            margin-bottom: 15px;
+        }
+
+        textarea {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            color: var(--text);
+            font-family: inherit;
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px 0;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Timer Settings */
+        .timer-settings {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin: 15px 0;
+            justify-content: center;
+        }
+
+        .timer-setting {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .timer-setting label {
+            font-size: 0.8rem;
+            margin-bottom: 5px;
+            color: var(--text-secondary);
+        }
+
+        .timer-setting input {
+            width: 70px;
+            padding: 8px;
+            background: rgba(0, 0, 0, 0.2);
+            color: var(--text);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+            text-align: center;
+        }
+
+        /* HIIT Timer Styles */
+        .hiit-timer-container {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 15px 0;
+            flex-wrap: wrap;
+        }
+
+        .hiit-timer {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+            width: 140px;
+        }
+
+        .hiit-timer.active {
+            border: 2px solid var(--accent);
+            box-shadow: 0 0 15px rgba(255, 118, 117, 0.3);
+        }
+
+        .hiit-timer-label {
+            font-size: 1rem;
+            margin-bottom: 10px;
+        }
+
+        .hiit-timer-display {
+            font-size: 1.8rem;
+            font-weight: 700;
+            font-family: monospace;
+        }
+
+        .hiit-rounds {
+            margin: 15px 0;
+            font-size: 1.1rem;
+        }
+
+        /* Animations */
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(108, 92, 231, 0.7);
+            }
+            70% {
+                box-shadow: 0 0 0 15px rgba(108, 92, 231, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(108, 92, 231, 0);
+            }
+        }
+
+        @keyframes progress {
+            from {
+                width: 0%;
+            }
+            to {
+                width: var(--progress);
+            }
+        }
+
+        @keyframes highlight {
+            0% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(255, 118, 117, 0.5);
+            }
+            50% {
+                transform: scale(1.05);
+                box-shadow: 0 0 20px rgba(255, 118, 117, 0.8);
+            }
+            100% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(255, 118, 117, 0);
+            }
+        }
+
+        .animated-item {
+            animation: fadeInDown 0.6s ease forwards;
+            opacity: 0;
+        }
+
+        .delay-1 {
+            animation-delay: 0.1s;
+        }
+
+        .delay-2 {
+            animation-delay: 0.2s;
+        }
+
+        .delay-3 {
+            animation-delay: 0.3s;
+        }
+
+        .highlight {
+            animation: highlight 1s ease;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-heartbeat"></i>
+                </div>
+                <h1>CardioPro Tracker</h1>
+            </div>
+            <p class="subtitle">High-ROI stamina training system with progress tracking and analytics</p>
+            
+            <div class="stats-container">
+                <div class="stat-card animated-item">
+                    <div class="stat-value">87%</div>
+                    <div class="stat-label">Consistency</div>
+                </div>
+                <div class="stat-card animated-item delay-1">
+                    <div class="stat-value">24</div>
+                    <div class="stat-label">Sessions</div>
+                </div>
+                <div class="stat-card animated-item delay-2">
+                    <div class="stat-value">16</div>
+                    <div class="stat-label">HIIT Cycles</div>
+                </div>
+                <div class="stat-card animated-item delay-3">
+                    <div class="stat-value">9.2</div>
+                    <div class="stat-label">Avg. Score</div>
+                </div>
+            </div>
+        </header>
+
+        <div class="training-grid">
+            <!-- Zone 2 Cardio -->
+            <div class="training-card zone2 animated-item">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <div class="card-icon">
+                            <i class="fas fa-bicycle"></i>
+                        </div>
+                        Zone 2 Cardio
+                    </h2>
+                    <div class="card-subtitle">Base Engine Builder</div>
+                </div>
+                <div class="card-body">
+                    <div class="info-item">
+                        <div class="info-icon"><i class="fas fa-calendar"></i></div>
+                        <div>1-2x/week • 30 mins</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-icon"><i class="fas fa-heart"></i></div>
+                        <div>Heart Rate: 120-145 bpm</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-icon"><i class="fas fa-comment"></i></div>
+                        <div>Light effort: Speak in full sentences</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-icon"><i class="fas fa-lightbulb"></i></div>
+                        <div><strong>Why it works:</strong> Builds aerobic base for endurance</div>
+                    </div>
+                    
+                    <div class="timer-container">
+                        <div>Session Timer</div>
+                        <div class="timer-display" id="zone2-timer">30:00</div>
+                        <div class="timer-controls">
+                            <button class="btn btn-primary" id="zone2-start">
+                                <i class="fas fa-play"></i> Start
+                            </button>
+                            <button class="btn btn-secondary" id="zone2-reset">
+                                <i class="fas fa-redo"></i> Reset
+                            </button>
+                        </div>
+                    </div>
+                    <div class="timer-settings">
+                        <div class="timer-setting">
+                            <label for="zone2-time">Minutes</label>
+                            <input type="number" id="zone2-time" min="1" max="120" value="30">
+                        </div>
+                    </div>
+                </div>
+                <div class="completion-section">
+                    <div class="checkbox-container">
+                        <input type="checkbox" class="custom-checkbox" id="zone2-complete">
+                        <label class="checkmark"></label>
+                    </div>
+                    <label for="zone2-complete">Mark as completed</label>
+                </div>
+            </div>
+
+            <!-- HIIT / Sprint Intervals -->
+            <div class="training-card hiit animated-item delay-1">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <div class="card-icon">
+                            <i class="fas fa-fire"></i>
+                        </div>
+                        HIIT / Sprints
+                    </h2>
+                    <div class="card-subtitle">VO2 Max Power Stamina</div>
+                </div>
+                <div class="card-body">
+                    <div class="info-item">
+                        <div class="info-icon"><i class="fas fa-calendar"></i></div>
+                        <div>1x/week • 15-20 mins</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-icon"><i class="fas fa-sync-alt"></i></div>
+                        <div>Protocol: Tabata or 1:1 ratio</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-icon"><i class="fas fa-running"></i></div>
+                        <div>Shadowboxing at max pace</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-icon"><i class="fas fa-lightbulb"></i></div>
+                        <div><strong>Why it works:</strong> Pushes heart & lungs to peak capacity</div>
+                    </div>
+                    
+                    <div class="timer-container">
+                        <div class="hiit-timer-container">
+                            <div class="hiit-timer" id="hiit-active-container">
+                                <div class="hiit-timer-label">Active</div>
+                                <div class="hiit-timer-display" id="hiit-active-timer">00:20</div>
+                            </div>
+                            <div class="hiit-timer" id="hiit-rest-container">
+                                <div class="hiit-timer-label">Rest</div>
+                                <div class="hiit-timer-display" id="hiit-rest-timer">00:40</div>
+                            </div>
+                        </div>
+                        <div class="hiit-rounds" id="hiit-rounds">Round: <span id="current-round">1</span>/<span id="total-rounds">8</span></div>
+                        <div class="timer-controls">
+                            <button class="btn btn-primary" id="hiit-start">
+                                <i class="fas fa-play"></i> Start
+                            </button>
+                            <button class="btn btn-secondary" id="hiit-reset">
+                                <i class="fas fa-redo"></i> Reset
+                            </button>
+                        </div>
+                    </div>
+                    <div class="timer-settings">
+                        <div class="timer-setting">
+                            <label for="hiit-active-time">Active (s)</label>
+                            <input type="number" id="hiit-active-time" min="1" max="300" value="20">
+                        </div>
+                        <div class="timer-setting">
+                            <label for="hiit-rest-time">Rest (s)</label>
+                            <input type="number" id="hiit-rest-time" min="1" max="300" value="40">
+                        </div>
+                        <div class="timer-setting">
+                            <label for="hiit-rounds-count">Rounds</label>
+                            <input type="number" id="hiit-rounds-count" min="1" max="20" value="8">
+                        </div>
+                    </div>
+                </div>
+                <div class="completion-section">
+                    <div class="checkbox-container">
+                        <input type="checkbox" class="custom-checkbox" id="hiit-complete">
+                        <label class="checkmark"></label>
+                    </div>
+                    <label for="hiit-complete">Mark as completed</label>
+                </div>
+            </div>
+
+            <!-- Fight-Specific Stamina -->
+            <div class="training-card fight animated-item delay-2">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <div class="card-icon">
+                            <i class="fas fa-fist-raised"></i>
+                        </div>
+                        Fight Stamina
+                    </h2>
+                    <div class="card-subtitle">Optional Bonus Training</div>
+                </div>
+                <div class="card-body">
+                    <div class="info-item">
+                        <div class="info-icon"><i class="fas fa-calendar"></i></div>
+                        <div>1x/week • 10-15 mins</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-icon"><i class="fas fa-tasks"></i></div>
+                        <div>Shadowboxing Intervals: 3×3 min rounds</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-icon"><i class="fas fa-dumbbell"></i></div>
+                        <div>Movement, head movement, combos, pivoting</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-icon"><i class="fas fa-lightbulb"></i></div>
+                        <div><strong>Why it works:</strong> High-leverage for combat sports</div>
+                    </div>
+                    
+                    <div class="timer-container">
+                        <div>Round Timer</div>
+                        <div class="timer-display" id="fight-timer">03:00</div>
+                        <div class="timer-controls">
+                            <button class="btn btn-primary" id="fight-start">
+                                <i class="fas fa-play"></i> Start
+                            </button>
+                            <button class="btn btn-secondary" id="fight-reset">
+                                <i class="fas fa-redo"></i> Reset
+                            </button>
+                        </div>
+                    </div>
+                    <div class="timer-settings">
+                        <div class="timer-setting">
+                            <label for="fight-time">Minutes</label>
+                            <input type="number" id="fight-time" min="1" max="10" value="3">
+                        </div>
+                        <div class="timer-setting">
+                            <label for="fight-rounds">Rounds</label>
+                            <input type="number" id="fight-rounds" min="1" max="10" value="3">
+                        </div>
+                    </div>
+                </div>
+                <div class="completion-section">
+                    <div class="checkbox-container">
+                        <input type="checkbox" class="custom-checkbox" id="fight-complete">
+                        <label class="checkmark"></label>
+                    </div>
+                    <label for="fight-complete">Mark as completed</label>
+                </div>
+            </div>
+        </div>
+
+        <!-- Progress Tracking Section -->
+        <div class="progress-section">
+            <div class="progress-header">
+                <h2><i class="fas fa-chart-line"></i> Progress Tracking</h2>
+                <div class="btn btn-secondary" id="view-history">
+                    <i class="fas fa-history"></i> View History
+                </div>
+            </div>
+            
+            <div class="progress-grid">
+                <div class="progress-item">
+                    <div class="progress-title">
+                        <i class="fas fa-bicycle"></i> Zone 2 Cardio
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 75%;"></div>
+                    </div>
+                    <div class="progress-info">
+                        <span>75%</span> • Last: 2 days ago
+                    </div>
+                </div>
+                
+                <div class="progress-item">
+                    <div class="progress-title">
+                        <i class="fas fa-fire"></i> HIIT Sessions
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 60%;"></div>
+                    </div>
+                    <div class="progress-info">
+                        <span>60%</span> • Last: 6 days ago
+                    </div>
+                </div>
+                
+                <div class="progress-item">
+                    <div class="progress-title">
+                        <i class="fas fa-fist-raised"></i> Fight Stamina
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 40%;"></div>
+                    </div>
+                    <div class="progress-info">
+                        <span>40%</span> • Last: 10 days ago
+                    </div>
+                </div>
+                
+                <div class="progress-item">
+                    <div class="progress-title">
+                        <i class="fas fa-trophy"></i> Consistency
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 87%;"></div>
+                    </div>
+                    <div class="progress-info">
+                        <span>87%</span> • Streak: 3 weeks
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Data Management Section -->
+        <div class="data-section">
+            <h2><i class="fas fa-database"></i> Data Management</h2>
+            <p>Save your progress and export your training data</p>
+            
+            <div class="notes-section">
+                <h3><i class="fas fa-sticky-note"></i> Training Notes</h3>
+                <textarea id="training-notes" placeholder="Record your observations, recovery notes, or injury status...">Left leg feeling better this week. Reduced cycling time by 10% to accommodate healing.</textarea>
+            </div>
+            
+            <div class="data-controls">
+                <button class="btn btn-export" id="save-data">
+                    <i class="fas fa-save"></i> Save Data
+                </button>
+                <button class="btn btn-import" id="import-json">
+                    <i class="fas fa-file-import"></i> Import JSON
+                </button>
+                <button class="btn btn-pdf" id="export-pdf">
+                    <i class="fas fa-file-pdf"></i> Export PDF
+                </button>
+                <button class="btn btn-csv" id="export-csv">
+                    <i class="fas fa-file-csv"></i> Export CSV
+                </button>
+            </div>
+        </div>
+
+        <footer>
+            <p>CardioPro Tracker • Modern Cardio Training System • Data Persists in Browser Storage</p>
+            <p>Made with <i class="fas fa-heart" style="color: var(--accent)"></i> for high-ROI training</p>
+        </footer>
+    </div>
+
+    <script>
+        // Audio element for timer sounds
+        const timerSound = new Audio("https://assets.mixkit.co/sfx/preview/mixkit-alarm-digital-clock-beep-989.mp3");
+
+        // Training data model
+        let trainingData = {
+            zone2: {
+                completed: false,
+                time: 1800, // 30 minutes in seconds
+                history: []
+            },
+            hiit: {
+                completed: false,
+                activeTime: 20,
+                restTime: 40,
+                rounds: 8,
+                currentRound: 1,
+                isActivePhase: true,
+                history: []
+            },
+            fight: {
+                completed: false,
+                roundTime: 180, // 3 minutes in seconds
+                rounds: 3,
+                history: []
+            },
+            notes: "Left leg feeling better this week. Reduced cycling time by 10% to accommodate healing.",
+            stats: {
+                consistency: 87,
+                sessions: 24,
+                hiitCycles: 16,
+                avgScore: 9.2
+            }
+        };
+
+        // Load saved data from localStorage
+        function loadData() {
+            const savedData = localStorage.getItem('cardioTrainingData');
+            if (savedData) {
+                trainingData = JSON.parse(savedData);
+                
+                // Update UI with loaded data
+                document.getElementById('zone2-time').value = trainingData.zone2.time / 60;
+                document.getElementById('hiit-active-time').value = trainingData.hiit.activeTime;
+                document.getElementById('hiit-rest-time').value = trainingData.hiit.restTime;
+                document.getElementById('hiit-rounds-count').value = trainingData.hiit.rounds;
+                document.getElementById('fight-time').value = trainingData.fight.roundTime / 60;
+                document.getElementById('fight-rounds').value = trainingData.fight.rounds;
+                document.getElementById('training-notes').value = trainingData.notes;
+                
+                document.getElementById('zone2-complete').checked = trainingData.zone2.completed;
+                document.getElementById('hiit-complete').checked = trainingData.hiit.completed;
+                document.getElementById('fight-complete').checked = trainingData.fight.completed;
+                
+                updateTimersDisplay();
+            }
+        }
+
+        // Save data to localStorage
+        function saveData() {
+            // Update trainingData from UI
+            trainingData.zone2.time = parseInt(document.getElementById('zone2-time').value) * 60;
+            trainingData.hiit.activeTime = parseInt(document.getElementById('hiit-active-time').value);
+            trainingData.hiit.restTime = parseInt(document.getElementById('hiit-rest-time').value);
+            trainingData.hiit.rounds = parseInt(document.getElementById('hiit-rounds-count').value);
+            trainingData.fight.roundTime = parseInt(document.getElementById('fight-time').value) * 60;
+            trainingData.fight.rounds = parseInt(document.getElementById('fight-rounds').value);
+            trainingData.notes = document.getElementById('training-notes').value;
+            
+            trainingData.zone2.completed = document.getElementById('zone2-complete').checked;
+            trainingData.hiit.completed = document.getElementById('hiit-complete').checked;
+            trainingData.fight.completed = document.getElementById('fight-complete').checked;
+            
+            localStorage.setItem('cardioTrainingData', JSON.stringify(trainingData));
+            
+            // Show confirmation
+            alert('Training data saved successfully!');
+        }
+
+        // Export data as JSON
+        function exportJSON() {
+            saveData(); // Ensure we have latest data
+            const dataStr = JSON.stringify(trainingData, null, 2);
+            const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+            
+            const exportFileDefaultName = 'cardio-training-data.json';
+            
+            const linkElement = document.createElement('a');
+            linkElement.setAttribute('href', dataUri);
+            linkElement.setAttribute('download', exportFileDefaultName);
+            linkElement.click();
+        }
+
+        // Update all timer displays
+        function updateTimersDisplay() {
+            // Zone 2 Timer
+            const zone2Minutes = Math.floor(trainingData.zone2.time / 60);
+            const zone2Seconds = trainingData.zone2.time % 60;
+            document.getElementById('zone2-timer').textContent = 
+                `${zone2Minutes.toString().padStart(2, '0')}:${zone2Seconds.toString().padStart(2, '0')}`;
+            
+            // HIIT Timers
+            document.getElementById('hiit-active-timer').textContent = 
+                `00:${trainingData.hiit.activeTime.toString().padStart(2, '0')}`;
+            document.getElementById('hiit-rest-timer').textContent = 
+                `00:${trainingData.hiit.restTime.toString().padStart(2, '0')}`;
+            document.getElementById('current-round').textContent = trainingData.hiit.currentRound;
+            document.getElementById('total-rounds').textContent = trainingData.hiit.rounds;
+            
+            // Fight Timer
+            const fightMinutes = Math.floor(trainingData.fight.roundTime / 60);
+            const fightSeconds = trainingData.fight.roundTime % 60;
+            document.getElementById('fight-timer').textContent = 
+                `${fightMinutes.toString().padStart(2, '0')}:${fightSeconds.toString().padStart(2, '0')}`;
+        }
+
+        // Timer functionality
+        function createTimer(timerId, startBtnId, resetBtnId, initialTime) {
+            let timerDisplay = document.getElementById(timerId);
+            let startBtn = document.getElementById(startBtnId);
+            let resetBtn = document.getElementById(resetBtnId);
+            let interval;
+            let timeRemaining = initialTime;
+            let isRunning = false;
+            
+            function updateDisplay() {
+                let minutes = Math.floor(timeRemaining / 60);
+                let seconds = timeRemaining % 60;
+                timerDisplay.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }
+            
+            function startTimer() {
+                if (isRunning) return;
+                
+                isRunning = true;
+                startBtn.innerHTML = '<i class="fas fa-pause"></i> Pause';
+                
+                interval = setInterval(() => {
+                    if (timeRemaining <= 0) {
+                        clearInterval(interval);
+                        timerDisplay.style.color = 'var(--accent)';
+                        startBtn.innerHTML = '<i class="fas fa-play"></i> Start';
+                        isRunning = false;
+                        
+                        // Play sound
+                        timerSound.play();
+                        
+                        // Add celebration effect
+                        timerDisplay.classList.add('pulse');
+                        setTimeout(() => {
+                            timerDisplay.classList.remove('pulse');
+                        }, 2000);
+                        return;
+                    }
+                    
+                    timeRemaining--;
+                    updateDisplay();
+                }, 1000);
+            }
+            
+            function pauseTimer() {
+                clearInterval(interval);
+                isRunning = false;
+                startBtn.innerHTML = '<i class="fas fa-play"></i> Resume';
+            }
+            
+            function resetTimer() {
+                clearInterval(interval);
+                isRunning = false;
+                timeRemaining = initialTime;
+                startBtn.innerHTML = '<i class="fas fa-play"></i> Start';
+                timerDisplay.style.color = '';
+                updateDisplay();
+            }
+            
+            startBtn.addEventListener('click', () => {
+                if (isRunning) {
+                    pauseTimer();
+                } else {
+                    startTimer();
+                }
+            });
+            
+            resetBtn.addEventListener('click', resetTimer);
+            
+            // Initialize display
+            updateDisplay();
+            
+            return {
+                reset: resetTimer,
+                updateInitialTime: (newTime) => {
+                    initialTime = newTime;
+                    timeRemaining = newTime;
+                    updateDisplay();
+                }
+            };
+        }
+
+        // HIIT Timer functionality
+        function createHIITTimer() {
+            let activeTimerDisplay = document.getElementById('hiit-active-timer');
+            let restTimerDisplay = document.getElementById('hiit-rest-timer');
+            let startBtn = document.getElementById('hiit-start');
+            let resetBtn = document.getElementById('hiit-reset');
+            let currentRoundDisplay = document.getElementById('current-round');
+            let totalRoundsDisplay = document.getElementById('total-rounds');
+            let activeContainer = document.getElementById('hiit-active-container');
+            let restContainer = document.getElementById('hiit-rest-container');
+            
+            let interval;
+            let isRunning = false;
+            let isActivePhase = trainingData.hiit.isActivePhase;
+            let timeRemaining = isActivePhase ? trainingData.hiit.activeTime : trainingData.hiit.restTime;
+            let currentRound = trainingData.hiit.currentRound;
+            const totalRounds = trainingData.hiit.rounds;
+            
+            function updateDisplay() {
+                activeTimerDisplay.textContent = `00:${trainingData.hiit.activeTime.toString().padStart(2, '0')}`;
+                restTimerDisplay.textContent = `00:${trainingData.hiit.restTime.toString().padStart(2, '0')}`;
+                currentRoundDisplay.textContent = currentRound;
+                totalRoundsDisplay.textContent = totalRounds;
+                
+                // Highlight active phase
+                if (isActivePhase) {
+                    activeContainer.classList.add('active');
+                    restContainer.classList.remove('active');
+                } else {
+                    activeContainer.classList.remove('active');
+                    restContainer.classList.add('active');
+                }
+            }
+            
+            function startTimer() {
+                if (isRunning) return;
+                
+                isRunning = true;
+                startBtn.innerHTML = '<i class="fas fa-pause"></i> Pause';
+                
+                interval = setInterval(() => {
+                    if (timeRemaining <= 0) {
+                        // Play sound
+                        timerSound.play();
+                        
+                        if (isActivePhase) {
+                            // Switch to rest phase
+                            isActivePhase = false;
+                            timeRemaining = trainingData.hiit.restTime;
+                            restContainer.classList.add('highlight');
+                            setTimeout(() => restContainer.classList.remove('highlight'), 1000);
+                        } else {
+                            // Switch to active phase and increment round
+                            isActivePhase = true;
+                            timeRemaining = trainingData.hiit.activeTime;
+                            currentRound++;
+                            
+                            // Check if all rounds are completed
+                            if (currentRound > totalRounds) {
+                                clearInterval(interval);
+                                isRunning = false;
+                                startBtn.innerHTML = '<i class="fas fa-play"></i> Start';
+                                timerSound.play();
+                                return;
+                            }
+                            
+                            activeContainer.classList.add('highlight');
+                            setTimeout(() => activeContainer.classList.remove('highlight'), 1000);
+                        }
+                        
+                        updateDisplay();
+                        return;
+                    }
+                    
+                    timeRemaining--;
+                    
+                    // Update the display for the current phase
+                    if (isActivePhase) {
+                        activeTimerDisplay.textContent = `00:${timeRemaining.toString().padStart(2, '0')}`;
+                    } else {
+                        restTimerDisplay.textContent = `00:${timeRemaining.toString().padStart(2, '0')}`;
+                    }
+                }, 1000);
+            }
+            
+            function pauseTimer() {
+                clearInterval(interval);
+                isRunning = false;
+                startBtn.innerHTML = '<i class="fas fa-play"></i> Resume';
+            }
+            
+            function resetTimer() {
+                clearInterval(interval);
+                isRunning = false;
+                isActivePhase = true;
+                currentRound = 1;
+                timeRemaining = trainingData.hiit.activeTime;
+                startBtn.innerHTML = '<i class="fas fa-play"></i> Start';
+                updateDisplay();
+            }
+            
+            startBtn.addEventListener('click', () => {
+                if (isRunning) {
+                    pauseTimer();
+                } else {
+                    startTimer();
+                }
+            });
+            
+            resetBtn.addEventListener('click', resetTimer);
+            
+            // Initialize display
+            updateDisplay();
+            
+            return {
+                reset: resetTimer,
+                updateSettings: () => {
+                    if (!isRunning) {
+                        resetTimer();
+                    }
+                }
+            };
+        }
+
+        // Initialize timers and functionality
+        document.addEventListener('DOMContentLoaded', () => {
+            // Load saved data
+            loadData();
+            
+            // Initialize timers
+            const zone2Timer = createTimer('zone2-timer', 'zone2-start', 'zone2-reset', trainingData.zone2.time);
+            const fightTimer = createTimer('fight-timer', 'fight-start', 'fight-reset', trainingData.fight.roundTime);
+            const hiitTimer = createHIITTimer();
+            
+            // Animated items
+            const animatedItems = document.querySelectorAll('.animated-item');
+            animatedItems.forEach((item, index) => {
+                item.style.animationDelay = `${index * 0.1}s`;
+            });
+            
+            // Checkbox animations
+            document.querySelectorAll('.custom-checkbox').forEach(checkbox => {
+                checkbox.addEventListener('change', function() {
+                    if (this.checked) {
+                        const checkmark = this.nextElementSibling;
+                        checkmark.style.transform = 'scale(1.1)';
+                        setTimeout(() => {
+                            checkmark.style.transform = 'scale(1)';
+                        }, 300);
+                    }
+                    saveData();
+                });
+            });
+            
+            // Timer settings change handlers
+            document.getElementById('zone2-time').addEventListener('change', function() {
+                const minutes = parseInt(this.value);
+                if (minutes > 0) {
+                    trainingData.zone2.time = minutes * 60;
+                    zone2Timer.updateInitialTime(minutes * 60);
+                    saveData();
+                }
+            });
+            
+            document.getElementById('hiit-active-time').addEventListener('change', function() {
+                const seconds = parseInt(this.value);
+                if (seconds > 0) {
+                    trainingData.hiit.activeTime = seconds;
+                    hiitTimer.updateSettings();
+                    saveData();
+                }
+            });
+            
+            document.getElementById('hiit-rest-time').addEventListener('change', function() {
+                const seconds = parseInt(this.value);
+                if (seconds > 0) {
+                    trainingData.hiit.restTime = seconds;
+                    hiitTimer.updateSettings();
+                    saveData();
+                }
+            });
+            
+            document.getElementById('hiit-rounds-count').addEventListener('change', function() {
+                const rounds = parseInt(this.value);
+                if (rounds > 0) {
+                    trainingData.hiit.rounds = rounds;
+                    hiitTimer.updateSettings();
+                    saveData();
+                }
+            });
+            
+            document.getElementById('fight-time').addEventListener('change', function() {
+                const minutes = parseInt(this.value);
+                if (minutes > 0) {
+                    trainingData.fight.roundTime = minutes * 60;
+                    fightTimer.updateInitialTime(minutes * 60);
+                    saveData();
+                }
+            });
+            
+            document.getElementById('fight-rounds').addEventListener('change', function() {
+                const rounds = parseInt(this.value);
+                if (rounds > 0) {
+                    trainingData.fight.rounds = rounds;
+                    saveData();
+                }
+            });
+            
+            // Notes change handler
+            document.getElementById('training-notes').addEventListener('change', saveData);
+            
+            // Data management buttons
+            document.getElementById('save-data').addEventListener('click', saveData);
+            document.getElementById('import-json').addEventListener('click', exportJSON);
+            document.getElementById('export-pdf').addEventListener('click', () => {
+                alert('PDF export functionality would be implemented here');
+            });
+            document.getElementById('export-csv').addEventListener('click', () => {
+                alert('CSV export functionality would be implemented here');
+            });
+            document.getElementById('view-history').addEventListener('click', () => {
+                alert('Training history would be displayed here');
+            });
+            
+            // Simulate progress bar animations
+            document.querySelectorAll('.progress-fill').forEach(bar => {
+                const width = bar.style.width;
+                bar.style.width = '0';
+                setTimeout(() => {
+                    bar.style.width = width;
+                }, 500);
+            });
+        });
+    </script>
+</body>
+</html>
